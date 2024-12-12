@@ -88,8 +88,62 @@ def puzzle1(data: list[str]) -> int:
     return cost
 
 
+def compute_sides(grid: dict[tuple[int, int], str], region: Iterable[tuple[int, int]]) -> int:
+    sides = 0
+    plant = grid[next(iter(region))]
+    for plot in region:
+        r, c = plot
+        up = (r - 1, c) in grid and grid[(r - 1, c)] == plant
+        down = (r + 1, c) in grid and grid[(r + 1, c)] == plant
+        left = (r, c - 1) in grid and grid[(r, c - 1)] == plant
+        right = (r, c + 1) in grid and grid[(r, c + 1)] == plant
+        top_left = (r - 1, c - 1) in grid and grid[(r - 1, c - 1)] == plant
+        top_right = (r - 1, c + 1) in grid and grid[(r - 1, c + 1)] == plant
+        bottom_right = (r + 1, c + 1) in grid and grid[(r + 1, c + 1)] == plant
+        bottom_left = (r + 1, c - 1) in grid and grid[(r + 1, c - 1)] == plant
+        # consider the top left corner
+        if not left and not up:
+            sides += 1
+        elif left and up and not top_left:
+            sides += 1
+        # consider the top right corner
+        if not right and not up:
+            sides += 1
+        elif right and up and not top_right:
+            sides += 1
+        # bottom right
+        if not right and not down:
+            sides += 1
+        elif right and down and not bottom_right:
+            sides += 1
+        # bottom left
+        if not left and not down:
+            sides += 1
+        elif left and down and not bottom_left:
+            sides += 1
+    return sides
+
+
 def puzzle2(data) -> int:
-    return 0
+    grid = {}
+    for r in range(len(data)):
+        for c in range(len(data[r])):
+            grid[(r, c)] = data[r][c]
+    in_region = set()
+    regions = []
+    for plot in grid.keys():
+        if plot in in_region:
+            continue
+        region = build_region(grid, plot)
+        in_region.update(region)
+        regions.append(region)
+    cost = 0
+    for region in regions:
+        area = len(region)
+        sides = compute_sides(grid, region)
+        cost += area * sides
+        print("%s: area %d; perimeter %d; %r" % (grid[next(iter(region))], area, sides, region))
+    return cost
 
 
 def main(argv=None):
