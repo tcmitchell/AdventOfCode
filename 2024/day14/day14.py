@@ -2,6 +2,7 @@ from __future__ import annotations
 import argparse
 import logging
 import re
+import time
 from typing import TextIO, NamedTuple
 
 
@@ -73,7 +74,7 @@ def compute_danger(robots: list[Robot], max_x: int, max_y: int) -> int:
     mid_x = max_x // 2
     mid_y = max_y // 2
     for r in robots:
-        print(r)
+        # print(r)
         if r.px < mid_x:
             if r.py < mid_y:
                 q1 += 1
@@ -96,8 +97,31 @@ def puzzle1(data) -> int:
     return compute_danger(robots, SIZE_X, SIZE_Y)
 
 
+def print_grid2(robots: list[Robot], max_x: int, max_y: int) -> None:
+    grid: list[list[str | int]] = [[' '] * max_x for _ in range(max_y)]
+    for robot in robots:
+        grid[robot.py][robot.px] = "\033[92m*\033[0m"
+    for y in range(max_y):
+        print(''.join(grid[y]))
+
+
+# 94 70167400
+# 115 131064960
+# 197 68558400
+# 216 127915200
+# 300 67795200
+# 317 132341616
+
+
 def puzzle2(data) -> int:
-    return 0
+    robots = [Robot(*[int(x) for x in line]) for line in data]
+    for i in range(100000):
+        for robot in robots:
+            robot.tick(SIZE_X, SIZE_Y)
+        if (i - 13) % 101 == 0 and (i - 93) % 103 == 0:
+            print(i+1, compute_danger(robots, SIZE_X, SIZE_Y))
+            print_grid2(robots, SIZE_X, SIZE_Y)
+            return i + 1
 
 
 def main(argv=None):
